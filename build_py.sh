@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Build Spot's upstream Python wheel and add a stable archive to website/.
-# Needs Python 3.14, a C++20 compiler and make. CI uses two build jobs;
-# locally: BUILD_JOBS=10 PYTHON=python3.14 ./build_py.sh
+# Needs a C++20 compiler and make; the wheel serves the Python that builds it.
+# CI uses two build jobs;
+# locally: BUILD_JOBS=10 ./build_py.sh (PYTHON selects another interpreter)
 set -euo pipefail
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
