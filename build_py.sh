@@ -43,4 +43,20 @@ case "$(uname -s)" in
     Darwin) target=osx ;;
     *) echo 'Only Linux and macOS builds are supported' >&2; exit 1 ;;
 esac
+
+if [[ "$target" == linux ]]; then
+    # Upstream leaves the build folder as RUNPATH of the bundled libraries, so
+    # once installed libspot cannot find libbddx (RUNPATH is not inherited by
+    # dependencies). Point them at their own folder instead.
+    for whl in "$work/wheels"/*.whl; do
+        rm -rf "$work/unpacked"
+        "$python_bin" -m wheel unpack --dest "$work/unpacked" "$whl"
+        for lib in "$work"/unpacked/*/*.data/data/lib/*.so*; do
+            patchelf --set-rpath '$ORIGIN' "$lib"
+        done
+        rm "$whl"
+        "$python_bin" -m wheel pack --dest-dir "$work/wheels" "$work"/unpacked/*
+    done
+    rm -rf "$work/unpacked"
+fi
 tar -czf "$root/website/spot_python_$target${PY_SUFFIX:-}.tar.gz" -C "$work/wheels" .

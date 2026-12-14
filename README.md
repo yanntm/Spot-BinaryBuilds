@@ -13,4 +13,4 @@ The Linux build also packages Spot's Python bindings as a wheel inside a tarball
 - Latest Python (currently 3.15): [spot_python_linux.tar.gz](https://yanntm.github.io/Spot-BinaryBuilds/spot_python_linux.tar.gz), from the `gh-pages` branch. This link stays stable across Python upgrades.
 - Python 3.13 (legacy, may be discontinued): [spot_python_linux_py313.tar.gz](https://github.com/yanntm/Spot-BinaryBuilds/raw/py313/spot_python_linux_py313.tar.gz), from the `py313` branch.
 
-Install with `tar -xzf <archive> && pip install spot-*.whl`. The wheels are built on GitHub's `ubuntu-latest` runner and need a glibc at least as recent as that runner's.
+Install with `tar -xzf <archive> && pip install spot-*.whl` (a venv works). The wheels are built on GitHub's `ubuntu-latest` runner and need a glibc and libstdc++ at least as recent as that runner's: Ubuntu 24.04 or Debian 13 work, Debian 12 does not.
