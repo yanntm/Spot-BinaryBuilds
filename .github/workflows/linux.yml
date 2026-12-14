@@ -32,3 +32,27 @@ jobs:
           folder: website/ # The folder the action should deploy.
           clean: true # Automatically remove deleted files from the deploy branch 
           single-commit: true
+
+  # Legacy Python bindings for clients stuck on an older Python; the latest
+  # Python build above stays on gh-pages, this one lives on its own branch.
+  python313:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Install packages
+      run: sudo apt-get clean ; sudo apt-get update ; sudo apt-get install expat libgmp-dev libpopt-dev
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.13'
+    - name: build Python bindings
+      run: PY_SUFFIX=_py313 ./build_py.sh
+    - name: list built files
+      run: ls -lah website/
+    - name: Deploy to py313 branch
+      uses: JamesIves/github-pages-deploy-action@v4.5.0
+      with:
+          branch: py313
+          folder: website/
+          clean: true
+          single-commit: true

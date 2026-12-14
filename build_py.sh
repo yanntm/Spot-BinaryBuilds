@@ -2,14 +2,16 @@
 # Build Spot's upstream Python wheel and add a stable archive to website/.
 # Needs a C++20 compiler and make; the wheel serves the Python that builds it.
 # CI uses two build jobs;
-# locally: BUILD_JOBS=10 ./build_py.sh (PYTHON selects another interpreter)
+# locally: BUILD_JOBS=10 ./build_py.sh (PYTHON selects another interpreter,
+# PY_SUFFIX is appended to the archive name, e.g. PY_SUFFIX=_py313)
 set -euo pipefail
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 python_bin="${PYTHON:-python3}"
 version="$(sed -n 's/^export SPOTVER=\([^ #]*\).*/\1/p' "$root/build_spot.sh")"
 archive="$root/spot-$version.tar.gz"
-work="$root/spot-python"
+pyver="$("$python_bin" -c 'import sys; print("%d%d" % sys.version_info[:2])')"
+work="$root/spot-python-py$pyver"
 mkdir -p "$work" "$root/website"
 
 if [[ ! -s "$archive" ]]; then
@@ -17,7 +19,7 @@ if [[ ! -s "$archive" ]]; then
         --output "$archive.part" "https://www.lre.epita.fr/dload/spot/spot-$version.tar.gz"
     mv "$archive.part" "$archive"
 fi
-"$python_bin" -m venv "$work/env"
+"$python_bin" -m venv --clear "$work/env"
 python_bin="$work/env/bin/python"
 export PATH="$work/env/bin:$PATH"
 "$python_bin" -m pip install setuptools wheel 'patchelf>=0.19.1; sys_platform == "linux"'
@@ -41,4 +43,4 @@ case "$(uname -s)" in
     Darwin) target=osx ;;
     *) echo 'Only Linux and macOS builds are supported' >&2; exit 1 ;;
 esac
-tar -czf "$root/website/spot_python_$target.tar.gz" -C "$work/wheels" .
+tar -czf "$root/website/spot_python_$target${PY_SUFFIX:-}.tar.gz" -C "$work/wheels" .
